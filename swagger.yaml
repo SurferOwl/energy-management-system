@@ -1,0 +1,331 @@
+openapi: 3.0.3
+info:
+  title: e-housing
+  version: 1.0.0
+  description: Endpoints for auth, device, and user services.
+paths:
+  /auth/getById/{id}:
+    servers:
+    - url: http://auth.ehousing.local/api/auth
+    get:
+      tags:
+      - auth
+      summary: GET auth by ID
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+  /auth/create:
+    servers:
+    - url: http://auth.ehousing.local/api/auth
+    post:
+      tags:
+      - auth
+      summary: CREATE auth
+      description: Create a new auth record (admin only).
+      x-roles:
+      - admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '201':
+          description: Created
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+  /auth/delete/{id}:
+    servers:
+    - url: http://auth.ehousing.local/api/auth
+    delete:
+      tags:
+      - auth
+      summary: DELETE auth
+      description: Delete an auth record (admin only).
+      x-roles:
+      - admin
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Deleted
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+  /auth/patch/{id}:
+    servers:
+    - url: http://auth.ehousing.local/api/auth
+    put:
+      tags:
+      - auth
+      summary: UPDATE auth
+      description: Update an auth record (admin only).
+      x-roles:
+      - admin
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Updated
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+  /auth/login:
+    servers:
+    - url: http://auth.ehousing.local/api/auth
+    post:
+      tags:
+      - auth
+      summary: LOGIN
+      description: Authenticate a user and create a session/token.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Authenticated
+  /auth/getAll:
+    servers:
+    - url: http://auth.ehousing.local/api/auth
+    get:
+      tags:
+      - auth
+      summary: LIST auth
+      responses:
+        '200':
+          description: OK
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+  /device/getById/{id}:
+    servers:
+    - url: http://device.ehousing.local/api/device
+    get:
+      tags:
+      - device
+      summary: GET device by ID
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+  /device/create:
+    servers:
+    - url: http://device.ehousing.local/api/device
+    post:
+      tags:
+      - device
+      summary: CREATE device (admin only).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '201':
+          description: Created
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+  /device/delete/{id}:
+    servers:
+    - url: http://device.ehousing.local/api/device
+    delete:
+      tags:
+      - device
+      summary: DELETE device (admin only).
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Deleted
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+  /device/patch/{id}:
+    servers:
+    - url: http://device.ehousing.local/api/device
+    put:
+      tags:
+      - device
+      summary: UPDATE device (admin only).
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Updated
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+  /device/getAll:
+    servers:
+    - url: http://device.ehousing.local/api/device
+    get:
+      tags:
+      - device
+      summary: LIST devices
+      responses:
+        '200':
+          description: OK
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+  /user/getById/{id}:
+    servers:
+    - url: http://user.ehousing.local/api/user
+    get:
+      tags:
+      - user
+      summary: GET user by ID
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+  /user/create:
+    servers:
+    - url: http://user.ehousing.local/api/user
+    post:
+      tags:
+      - user
+      summary: CREATE user (admin only).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '201':
+          description: Created
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+  /user/delete/{id}:
+    servers:
+    - url: http://user.ehousing.local/api/user
+    delete:
+      tags:
+      - user
+      summary: DELETE user (admin only).
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Deleted
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+  /user/patch/{id}:
+    servers:
+    - url: http://user.ehousing.local/api/user
+    put:
+      tags:
+      - user
+      summary: UPDATE user (admin only).
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Updated
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+  /user/getAll:
+    servers:
+    - url: http://user.ehousing.local/api/user
+    get:
+      tags:
+      - user
+      summary: LIST users
+      responses:
+        '200':
+          description: OK
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    cookieRefresh:
+      type: apiKey
+      in: cookie
+      name: refreshToken
+      description: Refresh token stored in httpOnly cookie.
+  responses:
+    UnauthorizedError:
+      description: Missing or invalid access token.
+    ForbiddenError:
+      description: Authenticated but not authorized for this operation.
+    BadRequestError:
+      description: The request is not valid.
+    NotFoundError:
+      description: Unable to find the requested data.
+security:
+- bearerAuth: []

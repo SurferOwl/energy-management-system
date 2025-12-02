@@ -1,0 +1,297 @@
+version: "3.9"
+
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    restart: always
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin
+      RABBITMQ_MANAGEMENT_LOAD_DEFINITIONS: /etc/rabbitmq/definitions.json
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - ./rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_running"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - e_housing_network
+  traefik:
+    image: traefik:v3.1
+    #container_name: traefik_proxy
+    restart: always
+    command:
+      - "--api.dashboard=true"
+      - "--providers.docker=true"
+      - "--entrypoints.web.address=:80"
+      - "--log.level=ERROR"
+    ports:
+      - "80:80"
+      - "8081:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - e_housing_network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.middlewares.fa-auth.forwardauth.address=http://authorization-service:8080/auth/verify"
+      - "traefik.http.middlewares.fa-auth.forwardauth.trustForwardHeader=true"
+      - "traefik.http.middlewares.fa-auth.forwardauth.authResponseHeaders=X-Auth-UserId,X-Auth-Role"
+
+      - "traefik.http.middlewares.cors.headers.accessControlAllowMethods=GET,POST,PUT,PATCH,DELETE,OPTIONS"
+      - "traefik.http.middlewares.cors.headers.accessControlAllowHeaders=Authorization,Content-Type,X-Requested-With"
+      - "traefik.http.middlewares.cors.headers.accessControlAllowCredentials=true"
+      - "traefik.http.middlewares.cors.headers.addVaryHeader=true"
+      - "traefik.http.middlewares.cors.headers.accessControlAllowOriginList=http://frontend.ehousing.local"
+
+      - "traefik.http.routers.user-preflight.rule=Host(`user.ehousing.local`) && Method(`OPTIONS`)"
+      - "traefik.http.routers.user-preflight.entrypoints=web"
+      - "traefik.http.routers.user-preflight.priority=1000"
+      - "traefik.http.routers.user-preflight.middlewares=cors@docker"
+      - "traefik.http.routers.user-preflight.service=noop@internal"
+
+      - "traefik.http.routers.device-preflight.rule=Host(`device.ehousing.local`) && Method(`OPTIONS`)"
+      - "traefik.http.routers.device-preflight.entrypoints=web"
+      - "traefik.http.routers.device-preflight.priority=1000"
+      - "traefik.http.routers.device-preflight.middlewares=cors@docker"
+      - "traefik.http.routers.device-preflight.service=noop@internal"
+
+      - "traefik.http.routers.monitoring-preflight.rule=Host(`monitoring.ehousing.local`) && Method(`OPTIONS`)"
+      - "traefik.http.routers.monitoring-preflight.entrypoints=web"
+      - "traefik.http.routers.monitoring-preflight.priority=1000"
+      - "traefik.http.routers.monitoring-preflight.middlewares=cors@docker"
+      - "traefik.http.routers.monitoring-preflight.service=noop@internal"
+
+      - "traefik.http.routers.customer-preflight.rule=Host(`customer.ehousing.local`) && Method(`OPTIONS`)"
+      - "traefik.http.routers.customer-preflight.entrypoints=web"
+      - "traefik.http.routers.customer-preflight.priority=1000"
+      - "traefik.http.routers.customer-preflight.middlewares=cors@docker"
+      - "traefik.http.routers.customer-preflight.service=noop@internal"
+
+      - "traefik.http.routers.load-preflight.rule=Host(`load.ehousing.local`) && Method(`OPTIONS`)"
+      - "traefik.http.routers.load-preflight.entrypoints=web"
+      - "traefik.http.routers.load-preflight.priority=1000"
+      - "traefik.http.routers.load-preflight.middlewares=cors@docker"
+      - "traefik.http.routers.load-preflight.service=noop@internal"
+
+  authorization-service:
+    image: ehousing-authorization
+    #container_name: authorization_service
+    env_file: ./authorization-service/.env
+    restart: always
+    depends_on:
+      - auth-postgres
+        #condition: service_healthy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.auth.rule=Host(`auth.ehousing.local`)"
+      - "traefik.http.routers.auth.entrypoints=web"
+      - "traefik.http.services.auth.loadbalancer.server.port=8080"
+    networks:
+      - e_housing_network
+
+  user-service:
+    image: ehousing-user
+    #container_name: user_service
+    env_file: ./user-microservice/.env
+    restart: always
+    depends_on:
+      - user-postgres
+        #condition: service_healthy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.user.rule=Host(`user.ehousing.local`)"
+      - "traefik.http.routers.user.entrypoints=web"
+      - "traefik.http.services.user.loadbalancer.server.port=3030"
+      - "traefik.http.routers.user.middlewares=fa-auth@docker,cors@docker"
+    networks:
+      - e_housing_network
+
+  device-service:
+    image: ehousing-device
+    #container_name: device_service
+    env_file: ./device-microservice/.env
+    restart: always
+    depends_on:
+      - device-postgres
+        #condition: service_healthy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.device.rule=Host(`device.ehousing.local`)"
+      - "traefik.http.routers.device.entrypoints=web"
+      - "traefik.http.services.device.loadbalancer.server.port=3000"
+      - "traefik.http.routers.device.middlewares=fa-auth@docker,cors@docker"
+    networks:
+      - e_housing_network
+
+  customer-service:
+    image: ehousing-customer
+    #container_name: customer_service
+    env_file: ./customer-service/.env
+    restart: always
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.customer.rule=Host(`customer.ehousing.local`)"
+      - "traefik.http.routers.customer.entrypoints=web"
+      - "traefik.http.services.customer.loadbalancer.server.port=5000"
+      - "traefik.http.routers.customer.middlewares=fa-auth@docker,cors@docker"
+    networks:
+      - e_housing_network
+
+  frontend:
+    image: ehousing-frontend
+    #container_name: frontend_app
+    restart: always
+    depends_on:
+      - authorization-service
+      - user-service
+      - device-service
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.frontend.rule=Host(`frontend.ehousing.local`)"
+      - "traefik.http.routers.frontend.entrypoints=web"
+      - "traefik.http.services.frontend.loadbalancer.server.port=4200"
+    networks:
+      - e_housing_network
+
+  monitoring-service:
+    image: ehousing-monitoring
+    #container_name: monitoring_service
+    restart: always
+    env_file: ./monitoring-service/.env
+    depends_on:
+      - measurement-postgres
+        #condition: service_healthy
+      - rabbitmq
+        #condition: service_healthy
+    deploy:
+      replicas: 4
+    environment:
+      - INGEST_QUEUE=ingest-{{.Task.Slot}}
+    networks:
+      - e_housing_network
+    labels:
+      - "traefik.enable=true"
+
+      - "traefik.http.routers.monitoring-public.rule=Host(`monitoring.ehousing.local`)"
+      - "traefik.http.routers.monitoring-public.entrypoints=web"
+      - "traefik.http.routers.monitoring-public.middlewares=fa-auth@docker,cors@docker"
+      - "traefik.http.routers.monitoring-public.service=monitoring"
+      - "traefik.http.services.monitoring.loadbalancer.server.port=4000"
+
+      - "traefik.http.routers.monitoring-internal.rule=Host(`monitoring.internal`)"
+      - "traefik.http.routers.monitoring-internal.entrypoints=web"
+      - "traefik.http.routers.monitoring-internal.service=monitoring-internal"
+      - "traefik.http.services.monitoring-internal.loadbalancer.server.port=4000"
+
+  auth-postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: auth_service
+      POSTGRES_PASSWORD: auth_pwd
+      POSTGRES_DB: auth_db
+    volumes:
+      - auth_pgdata:/var/lib/postgresql/data
+    networks: [e_housing_network]
+    ports: ["5433:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U auth_service -d auth_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  user-postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: user_service
+      POSTGRES_PASSWORD: user_pwd
+      POSTGRES_DB: user_db
+    volumes:
+      - user_pgdata:/var/lib/postgresql/data
+    networks: [e_housing_network]
+    ports: ["5434:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user_service -d user_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  device-postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: device_service
+      POSTGRES_PASSWORD: device_pwd
+      POSTGRES_DB: device_db
+    volumes:
+      - device_pgdata:/var/lib/postgresql/data
+    networks: [e_housing_network]
+    ports: ["5435:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U device_service -d device_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  measurement-postgres:
+    image: postgres:16
+    #container_name: measurement_postgres
+    environment:
+      POSTGRES_USER: measurement_service
+      POSTGRES_PASSWORD: measurement_pwd
+      POSTGRES_DB: measurement_db
+    volumes:
+      - measurement_pgdata:/var/lib/postgresql/data
+    networks: [e_housing_network]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U measurement_service -d measurement_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  data-generator:
+    image: ehousing-generator
+    #container_name: data_generator
+    restart: always
+    env_file: ./data-generator/.env
+    depends_on:
+      - rabbitmq
+        #condition: service_healthy
+      - device-service
+        #condition: service_started
+    networks:
+      - e_housing_network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.generator.rule=Host(`generator.ehousing.local`)"
+      - "traefik.http.routers.generator.entrypoints=web"
+      - "traefik.http.services.generator.loadbalancer.server.port=4030"
+
+  load-balancing-service:
+    image: ehousing-load-balancer
+    #container_name: load-balancing-service
+    restart: always
+    env_file: ./load-balancing-service/.env
+    depends_on:
+      - rabbitmq
+        #condition: service_healthy
+    networks:
+      - e_housing_network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.load.rule=Host(`load.ehousing.local`)"
+      - "traefik.http.routers.load.entrypoints=web"
+      - "traefik.http.services.load.loadbalancer.server.port=5050"
+
+networks:
+  e_housing_network:
+    driver: overlay
+
+volumes:
+  auth_pgdata:
+  user_pgdata:
+  device_pgdata:
+  measurement_pgdata:

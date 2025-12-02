@@ -1,0 +1,50 @@
+<div class="client-container">
+  <header class="client-header">
+    <h1>E-Housing Dashboard</h1>
+    <p>Welcome back, <span>{{ username }}</span></p>
+  </header>
+
+  <button class="chat-btn" routerLink="/chat">
+  💬 Chat
+  </button>
+
+  <section class="devices-section">
+    <h2>Your Devices</h2>
+
+    <div style="margin: 0 0 1rem 0;">
+      <label for="day">Select day:&nbsp;</label>
+      <input id="day" type="date" [value]="selectedDateISO" (change)="onDateChange($event)" />
+    </div>
+
+    <div *ngIf="devices.length === 0; else devicesList" class="no-devices">
+      <p>You don’t have any devices assigned yet.</p>
+      <p class="hint">Please contact an administrator to add devices to your account.</p>
+    </div>
+
+    <ng-template #devicesList>
+      <div class="devices-grid">
+        <div class="device-card" *ngFor="let device of devices">
+          <div class="device-header">
+            <h3>{{ device.name }}</h3>
+            <button class="status online" (click)="toggleChartType(device.id!)">
+              {{ chartType[device.id!] === 'bar' ? 'Bar' : 'Line' }}
+            </button>
+          </div>
+
+          <div class="device-body">
+            <p><strong>Max Consumption:</strong> {{ device.maxConsumption }} W</p>
+
+            <div style="height: 240px; margin-top: 1rem;">
+              <canvas
+                baseChart
+                [type]="chartType[device.id!] || 'bar'"
+                [data]="{ labels: getChartLabels(), datasets: getChartData(device.id!) }"
+                [options]="chartOptions">
+              </canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-template>
+  </section>
+</div>

@@ -1,0 +1,144 @@
+<div class="chat-page">
+  <header class="chat-header">
+    <h1>Energy Assistant Chat</h1>
+    <p>Real-time collaboration for your energy management operations</p>
+  </header>
+
+  <section class="chat-layout card">
+    <!-- Sidebar: only visible for admin -->
+    <aside class="chat-sidebar" *ngIf="isAdmin; else clientSidebar">
+      <div class="sidebar-header">
+        <h2>Clients</h2>
+        <span class="badge">EMS</span>
+      </div>
+
+      <div class="conversation-list">
+        <div
+          class="conversation-item"
+          *ngFor="let client of clients; trackBy: trackByUserId"
+          [class.active]="client.id === selectedClientId"
+          (click)="selectClient(client)"
+        >
+          <div class="conv-main">
+            <div class="conv-title-row">
+              <span class="conv-title">
+                {{ client.firstName }} {{ client.lastName }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Sidebar for clients (no list) -->
+    <ng-template #clientSidebar>
+      <aside class="chat-sidebar">
+        <div class="sidebar-header">
+          <h2>EMS Chat</h2>
+          <span class="badge">LIVE</span>
+        </div>
+        <p class="conv-subtitle">
+          You are connected to the system administrator.
+        </p>
+      </aside>
+    </ng-template>
+
+    <!-- Main chat area -->
+    <main class="chat-main">
+      <div class="chat-main-header">
+        <div>
+          <h2>{{ chatTitle }}</h2>
+          <p *ngIf="isAdmin; else clientHeaderSubtitle">
+            Direct messages between you and the selected client.
+          </p>
+          <ng-template #clientHeaderSubtitle>
+            <p>Send messages directly to the system administrator.</p>
+          </ng-template>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div class="chat-messages">
+        <div
+          class="message-row"
+          *ngFor="let msg of displayedMessages; trackBy: trackByMsgId"
+          [class.outgoing]="msg.sender === currentUserId"
+          [class.incoming]="msg.sender !== currentUserId"
+        >
+          <div class="message-bubble">
+            <div class="message-meta">
+              <span class="message-from">
+                {{ getSenderLabel(msg) }}
+              </span>
+              <span class="message-time">
+                {{ msg.date | date:'shortTime' }}
+              </span>
+            </div>
+            <p class="message-text">
+              {{ msg.text }}
+            </p>
+          </div>
+        </div>
+
+        <div class="empty-state" *ngIf="displayedMessages.length === 0">
+          <p>No messages yet. Start by sending a new message.</p>
+        </div>
+      </div>
+
+      <!-- Input -->
+      <form class="chat-input" (ngSubmit)="sendMessage()">
+        <div class="input-meta">
+          <span *ngIf="isAdmin; else clientTip">
+            Tip: Respond with operating instructions or status updates.
+          </span>
+          <ng-template #clientTip>
+            <span>Tip: Ask about consumption, PV status, or alerts.</span>
+          </ng-template>
+        </div>
+
+        <div class="form-group">
+          <input
+            type="text"
+            name="draftMessage"
+            [(ngModel)]="draftMessage"
+            placeholder="Type a message..."
+          />
+          <button type="submit">
+            Send
+          </button>
+        </div>
+      </form>
+
+      <section class="ai-section">
+        <div class="ai-header">
+          <h3>Ask AI</h3>
+          <p>Get automated insights about your energy usage or operations.</p>
+        </div>
+
+        <div class="ai-body">
+          <textarea
+            rows="3"
+            [(ngModel)]="aiQuestion"
+            name="aiQuestion"
+            placeholder="Example: Suggest a peak-shaving strategy for tonight between 18:00–22:00."
+          ></textarea>
+
+          <div class="ai-actions">
+            <button type="button" (click)="askAi()" [disabled]="aiLoading || !aiQuestion.trim()">
+              {{ aiLoading ? 'Thinking...' : 'Ask AI' }}
+            </button>
+          </div>
+
+          <div class="ai-answer" *ngIf="aiAnswer && !aiLoading">
+            <h4>AI suggestion</h4>
+            <p>{{ aiAnswer }}</p>
+          </div>
+
+          <div class="ai-error" *ngIf="aiError">
+            {{ aiError }}
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+</div>

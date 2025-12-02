@@ -1,0 +1,19 @@
+<div class="hc-toast" *ngIf="visible && alert">
+  <div class="hc-header">
+    <span class="hc-title">High Consumption Alert</span>
+    <button class="hc-close" (click)="close()">×</button>
+  </div>
+
+  <div class="hc-body">
+    <p>
+      Device <strong>#{{ alert.deviceId }}</strong> exceeded its max consumption.
+    </p>
+    <p class="hc-values">
+      Current: <strong>{{ alert.measurementW }} W</strong> ·
+      Limit: <strong>{{ alert.maxConsumption }} W</strong>
+    </p>
+    <p class="hc-timestamp">
+      {{ alert.timestamp | date:'short' }}
+    </p>
+  </div>
+</div>

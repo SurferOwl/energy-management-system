@@ -1,0 +1,121 @@
+<div class="admin-container">
+  <header class="admin-header">
+    <h1>E-Housing Admin Panel</h1>
+    <p>Manage users, devices, and ownership</p>
+  </header>
+
+  <button class="chat-btn" routerLink="/chat">
+  💬 Chat
+  </button>
+
+  <section class="admin-sections">
+    <div class="card users-card">
+      <h2>Users</h2>
+
+      <div class="form-group">
+        <input type="text" [(ngModel)]="newUser.firstName" placeholder="First name" />
+        <input type="text" [(ngModel)]="newUser.lastName" placeholder="Last name" />
+        <input type="text" [(ngModel)]="newUser.username" placeholder="Username" />
+        <input type="password" [(ngModel)]="newUser.password" placeholder="Password" />
+        <select [(ngModel)]="newUser.role">
+          <option value="client">Client</option>
+          <option value="admin">Admin</option>
+        </select>
+        <button (click)="addUser()">Add</button>
+      </div>
+
+      <div class="table">
+        <div class="table-header">
+          <span>ID</span>
+          <span>First Name</span>
+          <span>Last Name</span>
+          <span>Username</span>
+          <span>Role</span>
+          <span>Devices</span>
+          <span>Actions</span>
+        </div>
+
+        <div class="table-row" *ngFor="let user of users">
+          <ng-container *ngIf="selectedUser?.id !== user.id; else editUserForm">
+            <span>{{ user.id }}</span>
+            <span>{{ user.firstName }}</span>
+            <span>{{ user.lastName }}</span>
+            <span>{{ user.username }}</span>
+            <span>{{ user.role | titlecase }}</span>
+            <span>{{ getUsersDevices(user.id) }}</span>
+            <div class="actions">
+              <button class="edit-btn" (click)="editUser(user)">✏️</button>
+              <button class="delete-btn" (click)="removeUser(user.id!)">🗑️</button>
+            </div>
+          </ng-container>
+
+          <ng-template #editUserForm>
+            <span>{{ user.id }}</span>
+            <input type="text" [(ngModel)]="selectedUser!.firstName" />
+            <input type="text" [(ngModel)]="selectedUser!.lastName" />
+            <input type="text" [(ngModel)]="selectedUser!.username" />
+            <select [(ngModel)]="selectedUser!.role">
+              <option value="client">Client</option>
+              <option value="admin">Admin</option>
+            </select>
+            <div class="actions">
+              <button class="update-btn" (click)="updateUser()">💾</button>
+              <button class="cancel-btn" (click)="selectedUser = null">✖️</button>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+
+    <div class="card devices-card">
+      <h2>Devices</h2>
+
+      <div class="form-group">
+        <input type="text" [(ngModel)]="newDevice.name" placeholder="Device name" />
+        <input type="number" [(ngModel)]="newDevice.maxConsumption" placeholder="Max W" />
+        <select [(ngModel)]="newDevice.userId">
+          <option [ngValue]="undefined">Unassigned</option>
+          <option *ngFor="let u of users" [ngValue]="u.id">{{ u.username }}</option>
+        </select>
+        <button (click)="addDevice()">Add</button>
+      </div>
+
+      <div class="table extended">
+        <div class="table-header">
+          <span>ID</span>
+          <span>Name</span>
+          <span>Max W</span>
+          <span>Owner</span>
+          <span>Actions</span>
+        </div>
+
+        <div class="table-row" *ngFor="let device of devices">
+          <ng-container *ngIf="selectedDevice?.id !== device.id; else editDeviceForm">
+            <span>{{ device.id }}</span>
+            <span>{{ device.name }}</span>
+            <span>{{ device.maxConsumption }}</span>
+            <span>{{ getOwnerName(device) }}</span>
+            <div class="actions">
+              <button class="edit-btn" (click)="editDevice(device)">✏️</button>
+              <button class="delete-btn" (click)="removeDevice(device.id!)">🗑️</button>
+            </div>
+          </ng-container>
+
+          <ng-template #editDeviceForm>
+            <span>{{ device.id }}</span>
+            <input type="text" [(ngModel)]="selectedDevice!.name" />
+            <input type="number" [(ngModel)]="selectedDevice!.maxConsumption" />
+            <select [(ngModel)]="selectedDevice!.userId">
+              <option [ngValue]="undefined">Unassigned</option>
+              <option *ngFor="let u of users" [ngValue]="u.id">{{ u.username }}</option>
+            </select>
+            <div class="actions">
+              <button class="update-btn" (click)="updateDevice()">💾</button>
+              <button class="cancel-btn" (click)="selectedDevice = null">✖️</button>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

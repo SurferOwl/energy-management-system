@@ -1,0 +1,13 @@
+/* Reset default browser spacing */
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+/* Make the app fill the screen */
+app-root {
+  display: block;
+  height: 100%;
+}

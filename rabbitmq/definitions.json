@@ -1,0 +1,61 @@
+{
+  "vhosts": [
+    { "name": "/" }
+  ],
+
+  "exchanges": [
+    { "name": "auth.events", "vhost": "/", "type": "topic", "durable": true },
+    { "name": "data.exchange", "vhost": "/", "type": "topic", "durable": true },
+    { "name": "device.events", "vhost": "/", "type": "topic", "durable": true }
+  ],
+
+  "queues": [
+    { "name": "auth.user.q", "vhost": "/", "durable": true },
+    { "name": "auth.device.q", "vhost": "/", "durable": true },
+    { "name": "monitoring.data.q", "vhost": "/", "durable": true },
+    { "name": "device.monitor.q", "vhost": "/", "durable": true }
+  ],
+
+  "bindings": [
+    {
+      "vhost": "/",
+      "source": "auth.events",
+      "destination": "auth.user.q",
+      "destination_type": "queue",
+      "routing_key": "auth.deleted",
+      "arguments": {}
+    },
+    {
+      "vhost": "/",
+      "source": "auth.events",
+      "destination": "auth.device.q",
+      "destination_type": "queue",
+      "routing_key": "auth.deleted",
+      "arguments": {}
+    },
+    {
+      "vhost": "/",
+      "source": "data.exchange",
+      "destination": "monitoring.data.q",
+      "destination_type": "queue",
+      "routing_key": "device.measurement",
+      "arguments": {}
+    },
+    {
+      "vhost": "/",
+      "source": "device.events",
+      "destination": "device.monitor.q",
+      "destination_type": "queue",
+      "routing_key": "device.created",
+      "arguments": {}
+    },
+    {
+      "vhost": "/",
+      "source": "device.events",
+      "destination": "device.monitor.q",
+      "destination_type": "queue",
+      "routing_key": "device.deleted",
+      "arguments": {}
+    }
+  ]
+}
