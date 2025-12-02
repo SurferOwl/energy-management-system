@@ -12,6 +12,12 @@ E-Housing is a web-based housing management system designed to streamline device
 
 4) Responsive front-end with modern UI
 
+5) Notifications appear when a user's device exceeds the maximum consumption limit.
+
+6) The user can chat with the admin in real time.
+
+7) The user can consult the AI to learn more information when the admin is not available.
+
 # Technologies Used:
 
 Backend: Node.js (JavaScript)
@@ -19,6 +25,8 @@ Backend: Node.js (JavaScript)
 Frontend: HTML, CSS, JavaScript
 
 Database: PostgreSQL
+
+Realtime communication: WebSocket
 
 # Prerequisites:
 
